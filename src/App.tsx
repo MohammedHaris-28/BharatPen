@@ -16,8 +16,6 @@ import { ScrollToTop } from "./components/ScrollToTop";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsPage";
 
-import CaseStudyDetail from "./pages/CaseStudyDetail";
-import CaseStudiesPage from "./pages/CaseStudiesPage";
 
 const queryClient = new QueryClient();
 
@@ -37,14 +35,11 @@ const App = () => (
             <Route path="/about" element={<About />} />
             
             <Route path="/contact" element={<Contact />} />
-           
-            <Route path="/case-studies" element={<CaseStudiesPage />} />
+            
+        
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsOfService />} />
-            <Route
-  path="/case-studies/:slug"
-  element={<CaseStudyDetail />}
-/>
+            
           </Route>
 
           {/* Standalone page without Navbar and Footer */}

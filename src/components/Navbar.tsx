@@ -1,387 +1,348 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Menu,
-  X,
-  Asterisk,
-} from "lucide-react";
+import React, { useState, useEffect } from "react";
 
-const navLinks = [
-  { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
-  { name: "Case Studies", path: "/case-studies" },
-  { name: "Contact", path: "/contact" },
-];
+type NavbarProps = {
+  activePage?: "home" | "products" | "about" | "contact";
+};
 
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+const links = [
+  
+] as const;
+
+export default function Navbar({ activePage }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
-  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const path = typeof window !== "undefined" ? window.location.pathname : "/";
+  const currentPage =
+    activePage ??
+    (path.startsWith("/products")
+      ? "products"
+      : path.startsWith("/about")
+      ? "about"
+      : path.startsWith("/contact")
+      ? "contact"
+      : "home");
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 18);
-
+    const handleScroll = () => setScrolled(window.scrollY > 12);
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close the menu whenever the user navigates to another route.
   useEffect(() => {
-    setIsOpen(false);
-  }, [location.pathname]);
-
-  // Lock background scrolling and support Escape while the mobile menu is open.
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+    const handleResize = () => {
+      if (window.innerWidth > 768) setMenuOpen(false);
     };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
-    window.addEventListener("keydown", handleKeyDown);
-
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
     };
-  }, [isOpen]);
-
-  const isActive = (path: string) => {
-    if (path === "/") return location.pathname === "/";
-    return (
-      location.pathname === path ||
-      location.pathname.startsWith(`${path}/`)
-    );
-  };
+  }, [menuOpen]);
 
   return (
     <>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+
       <style>{`
-        .h2c-nav {
-          --nav-bg: #F8F9FA;
-          --nav-ink: #101211;
-          --nav-accent: #50DC7D;
-          --nav-line: rgba(16,18,17,.12);
-          font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-          -webkit-font-smoothing: antialiased;
+        .ub-navbar {
+          position: fixed;
+          z-index: 1000;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 76px;
+          padding: 0 clamp(20px, 5vw, 76px);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          color: #ffffff;
+          background: rgba(10, 10, 12, 0.36);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          -webkit-backdrop-filter: blur(22px) saturate(160%);
+          backdrop-filter: blur(22px) saturate(160%);
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, border-color 0.3s ease;
         }
-        .h2c-nav-display {
-          font-family: "Sora", Inter, ui-sans-serif, system-ui, sans-serif;
-          letter-spacing: -.065em;
+        .ub-navbar.is-scrolled {
+          height: 64px;
+          background: rgba(10, 10, 12, 0.78);
+          border-bottom-color: rgba(255, 255, 255, 0.16);
         }
-        .h2c-nav-link {
-          position: relative;
+        .ub-navbar *, .ub-mobile-drawer * {
+          box-sizing: border-box;
+        }
+        .ub-navbar a, .ub-mobile-drawer a {
+          color: inherit;
+          text-decoration: none;
+        }
+        .ub-nav-brand {
           display: inline-flex;
-          min-height: 44px;
+          align-items: flex-start;
+          gap: 3px;
+          white-space: nowrap;
+          font-family: 'Cormorant Garamond', Georgia, serif;
+          font-size: clamp(23px, 2vw, 27px);
+          line-height: 0.95;
+          font-weight: 700;
+          letter-spacing: -0.01em;
+          color: #ffffff;
+          transition: opacity 0.2s ease;
+        }
+        .ub-nav-brand:hover {
+          opacity: 0.85;
+        }
+        .ub-nav-brand small {
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 9px;
+          font-weight: 600;
+          letter-spacing: 0;
+          margin-top: 2px;
+          opacity: 0.7;
+        }
+        .ub-nav-links {
+          display: flex;
+          align-items: center;
+          gap: clamp(24px, 3vw, 44px);
+        }
+        .ub-nav-link {
+          position: relative;
+          padding: 6px 0;
+          color: rgba(255, 255, 255, 0.56);
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0.02em;
+          transition: color 0.25s ease;
+        }
+        .ub-nav-link::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          bottom: 0;
+          width: 100%;
+          height: 1px;
+          background: #ffffff;
+          transform: scaleX(0);
+          transform-origin: right;
+          transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ub-nav-link:hover {
+          color: rgba(255, 255, 255, 0.9);
+        }
+        .ub-nav-link[aria-current="page"] {
+          color: #ffffff;
+          font-weight: 600;
+        }
+        .ub-nav-link:hover::after,
+        .ub-nav-link[aria-current="page"]::after {
+          transform: scaleX(1);
+          transform-origin: left;
+        }
+        .ub-nav-actions {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+        .ub-nav-contact {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          height: 36px;
+          padding: 0 18px;
+          border-radius: 999px;
+          border: 1px solid rgba(255, 255, 255, 0.28);
+          background: rgba(255, 255, 255, 0.06);
+          color: #ffffff;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          white-space: nowrap;
+          transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+        }
+        .ub-nav-contact:hover,
+        .ub-nav-contact[aria-current="page"] {
+          background: #ffffff;
+          border-color: #ffffff;
+          color: #0a0a0c;
+          transform: translateY(-1px);
+        }
+        .ub-nav-contact span {
+          font-size: 12px;
+          line-height: 1;
+          transition: transform 0.22s ease;
+        }
+        .ub-nav-contact:hover span {
+          transform: translate(1.5px, -1.5px);
+        }
+        .ub-menu-toggle {
+          display: none;
+          width: 38px;
+          height: 38px;
+          padding: 0;
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.04);
+          color: #ffffff;
+          cursor: pointer;
+          align-items: center;
+          justify-content: center;
+          flex-direction: column;
+          gap: 5px;
+          transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .ub-menu-toggle:hover {
+          background: rgba(255, 255, 255, 0.12);
+          border-color: rgba(255, 255, 255, 0.35);
+        }
+        .ub-menu-line {
+          width: 15px;
+          height: 1.5px;
+          background: #ffffff;
+          transition: transform 0.25s ease;
+        }
+        .ub-menu-toggle[aria-expanded="true"] .ub-menu-line:nth-child(1) {
+          transform: translateY(3.25px) rotate(45deg);
+        }
+        .ub-menu-toggle[aria-expanded="true"] .ub-menu-line:nth-child(2) {
+          transform: translateY(-3.25px) rotate(-45deg);
+        }
+        .ub-mobile-drawer {
+          display: none;
+          position: fixed;
+          z-index: 999;
+          inset: 64px 0 0 0;
+          padding: 28px clamp(20px, 6vw, 36px) 36px;
+          color: #ffffff;
+          background: rgba(10, 10, 12, 0.94);
+          -webkit-backdrop-filter: blur(28px) saturate(160%);
+          backdrop-filter: blur(28px) saturate(160%);
+          font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          flex-direction: column;
+          justify-content: space-between;
+          opacity: 0;
+          transform: translateY(-8px);
+          pointer-events: none;
+          transition: opacity 0.28s ease, transform 0.28s ease;
+        }
+        .ub-mobile-drawer.is-open {
+          opacity: 1;
+          transform: translateY(0);
+          pointer-events: auto;
+        }
+        .ub-mobile-links {
+          display: flex;
+          flex-direction: column;
+        }
+        .ub-mobile-link {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          padding: 18px 0;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          font-family: 'Cormorant Garamond', Georgia, serif;
+          font-size: 32px;
+          font-weight: 600;
+          line-height: 1.1;
+          color: rgba(255, 255, 255, 0.55);
+          transition: color 0.2s ease;
+        }
+        .ub-mobile-link small {
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          opacity: 0.5;
+        }
+        .ub-mobile-link:hover,
+        .ub-mobile-link[aria-current="page"] {
+          color: #ffffff;
+        }
+        .ub-mobile-contact {
+          height: 48px;
+          display: flex;
           align-items: center;
           justify-content: center;
           gap: 8px;
-          border: 1px solid transparent;
           border-radius: 999px;
-          padding: 0 16px;
-          color: rgba(16,18,17,.82);
-          font-size: 14px;
-          font-weight: 650;
-          letter-spacing: -.01em;
-          transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+          background: #ffffff;
+          color: #0a0a0c;
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.04em;
         }
-        .h2c-nav-link::after {
-          display: none;
-        }
-        .h2c-nav-link:hover {
-          color: var(--nav-ink);
-          background: rgba(80,220,125,.14);
-          border-color: rgba(80,220,125,.28);
-          transform: translateY(-1px);
-        }
-        .h2c-nav-link[aria-current="page"] {
-          color: #101211;
-          background: #E9F9EE;
-          border-color: rgba(80,220,125,.42);
-          box-shadow: inset 0 0 0 1px rgba(80,220,125,.08);
-        }
-        .h2c-nav-link[aria-current="page"]::after {
-          display: none;
-        }
-        .h2c-nav-cta {
-          display: inline-flex;
-          min-height: 48px;
-          align-items: center;
-          gap: 16px;
-          border: 1px solid rgba(16,18,17,.12);
-          border-radius: 999px;
-          background: var(--nav-ink);
-          padding: 5px 6px 5px 21px;
-          color: #fff;
-          font-size: 14px;
-          font-weight: 700;
-          letter-spacing: -.01em;
-          box-shadow: 0 5px 14px rgba(16,18,17,.12);
-          transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
-        }
-        .h2c-nav-cta:hover {
-          transform: translateY(-2px);
-          background: #252a27;
-          box-shadow: 0 9px 22px rgba(16,18,17,.17);
-        }
-        .h2c-nav-cta-icon {
-          display: grid;
-          width: 34px;
-          height: 34px;
-          place-items: center;
-          border-radius: 50%;
-          background: var(--nav-accent);
-          color: var(--nav-ink);
-          transition: transform .25s ease;
-        }
-        .h2c-nav-cta:hover .h2c-nav-cta-icon {
-          transform: rotate(45deg);
-        }
-        .h2c-nav-mobile-link {
-          display: flex;
-          min-height: 70px;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          border-bottom: 1px solid var(--nav-line);
-          padding: 8px 2px;
-          color: var(--nav-ink);
-          text-decoration: none;
-        }
-        .h2c-nav-mobile-link .h2c-nav-mobile-arrow {
-          transition: transform .2s ease, background .2s ease;
-        }
-        .h2c-nav-mobile-link:hover .h2c-nav-mobile-arrow {
-          transform: rotate(45deg);
-          background: var(--nav-accent);
-        }
-        @media (min-width: 1024px) {
-          .h2c-nav .h2c-nav-link {
-            font-size: 14px;
+        @media (max-width: 768px) {
+          .ub-navbar {
+            height: 64px;
+            padding: 0 20px;
           }
-          .h2c-nav .h2c-nav-cta {
-            font-size: 14px;
+          .ub-nav-links,
+          .ub-nav-contact {
+            display: none;
           }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .h2c-nav *,
-          .h2c-nav *::before,
-          .h2c-nav *::after {
-            transition-duration: .01ms !important;
-            animation-duration: .01ms !important;
+          .ub-menu-toggle {
+            display: inline-flex;
+          }
+          .ub-mobile-drawer {
+            display: flex;
           }
         }
       `}</style>
 
-      <header
-        className={`h2c-nav fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
-          scrolled
-            ? "border-neutral-200/80 bg-[#F8F9FA]/95 shadow-[0_8px_30px_rgba(16,18,17,0.045)] backdrop-blur-2xl"
-            : "border-neutral-200/60 bg-[#F8F9FA]/90 backdrop-blur-xl"
-        }`}
-      >
-        <nav
-          aria-label="Main navigation"
-          className="mx-auto w-full max-w-[1600px] px-4 sm:px-7 lg:px-12 xl:px-16"
-        >
-          <div
-            className={`flex items-center justify-between gap-4 transition-[height] duration-300 ${
-              scrolled ? "h-[68px]" : "h-[78px] sm:h-[86px]"
-            }`}
+      <header className={`ub-navbar${scrolled ? " is-scrolled" : ""}`}>
+        <a className="ub-nav-brand" href="/" aria-label="Bharat home">
+          Bharat<small>®</small>
+        </a>
+
+        
+        <div className="ub-nav-actions">
+          <a
+            className="ub-nav-contact"
+            href="/contact"
+            aria-current={currentPage === "contact" ? "page" : undefined}
           >
-            {/* Brand */}
-            <Link
-              to="/"
-              aria-label="Haris Design Studio home"
-              className="group flex shrink-0 items-center gap-3"
-            >
-              
+            Let&apos;s Talk <span>↗</span>
+          </a>
 
-              <span className="flex min-w-0 flex-col">
-                <span className="h2c-nav-display whitespace-nowrap text-[21px] font-bold leading-[.9] text-[#101211] sm:text-[24px]">
-                  Haris <span className="text-[#50DC7D]"></span>
-                </span>
-                <span className="mt-[6px] font-mono text-[8px] font-medium uppercase tracking-[.24em] text-neutral-500 sm:text-[9px]">
-                  Design Studio
-                </span>
-              </span>
-            </Link>
-
-            {/* Desktop navigation */}
-            <div className="hidden items-center gap-1 lg:flex">
-              {navLinks.map((link) => {
-                const active = isActive(link.path);
-
-                return (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    aria-current={active ? "page" : undefined}
-                    className="h2c-nav-link"
-                  >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-[#50DC7D]"
-                      />
-                    )}
-                    {link.name}
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Desktop CTA */}
-            <div className="hidden lg:block">
-              <Link to="/contact" className="h2c-nav-cta">
-                <span>Start a project</span>
-                <span className="h2c-nav-cta-icon">
-                  <ArrowUpRight size={16} />
-                </span>
-              </Link>
-            </div>
-
-            {/* Mobile menu toggle */}
-            <div className="flex items-center gap-2 lg:hidden">
-              <Link
-                to="/contact"
-                className="hidden rounded-full bg-[#101211] px-4 py-3 text-[11px] font-semibold text-white transition-colors hover:bg-neutral-800 sm:inline-flex"
-              >
-                Let’s talk
-                <ArrowUpRight className="ml-2 h-3.5 w-3.5 text-[#50DC7D]" />
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setIsOpen((open) => !open)}
-                aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-                aria-expanded={isOpen}
-                aria-controls="h2c-mobile-navigation"
-                className={`grid h-11 w-11 place-items-center rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#50DC7D] focus-visible:ring-offset-2 ${
-                  isOpen
-                    ? "border-[#101211] bg-[#101211] text-white"
-                    : "border-neutral-300 bg-white/70 text-[#101211] hover:border-neutral-500"
-                }`}
-              >
-                {isOpen ? <X size={19} /> : <Menu size={19} />}
-              </button>
-            </div>
-          </div>
-        </nav>
-
-        {/* Mobile navigation panel */}
-        <div
-          id="h2c-mobile-navigation"
-          aria-label="Mobile navigation"
-          aria-hidden={!isOpen}
-          className={`absolute inset-x-0 top-full overflow-hidden border-b border-neutral-200 bg-[#F8F9FA] shadow-[0_24px_45px_rgba(16,18,17,.10)] transition-[opacity,transform,visibility] duration-300 lg:hidden ${
-            isOpen
-              ? "visible translate-y-0 opacity-100"
-              : "invisible -translate-y-2 opacity-0"
-          }`}
-        >
-          <div className="mx-auto max-h-[calc(100dvh-70px)] w-full max-w-[1600px] overflow-y-auto px-5 pb-7 pt-6 sm:px-8">
-            <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-5">
-              <div>
-                <p className="font-mono text-[9px] uppercase tracking-[.2em] text-neutral-400">
-                  Haris Design Studio / Navigation
-                </p>
-                <p className="h2c-nav-display mt-2 text-2xl font-bold tracking-tight text-[#101211]">
-                  Where to next?
-                </p>
-              </div>
-              <Asterisk className="h-8 w-8 text-[#50DC7D]" />
-            </div>
-
-            <div className="flex flex-col">
-              {navLinks.map((link, index) => {
-                const active = isActive(link.path);
-
-                return (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    tabIndex={isOpen ? 0 : -1}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setIsOpen(false)}
-                    className={`h2c-nav-mobile-link group ${
-                      active ? "text-[#101211]" : "text-neutral-600"
-                    }`}
-                  >
-                    <span className="flex items-center gap-4">
-                      <span
-                        className={`font-mono text-[10px] ${
-                          active ? "text-[#209d48]" : "text-neutral-400"
-                        }`}
-                      >
-                        0{index + 1}
-                      </span>
-                      <span className="h2c-nav-display text-[clamp(1.8rem,6vw,2.5rem)] font-bold leading-none tracking-tight">
-                        {link.name}
-                      </span>
-                    </span>
-
-                    <span className="flex items-center gap-3">
-                      {active && (
-                        <span className="font-mono text-[9px] uppercase tracking-wider text-[#209d48]">
-                          Current
-                        </span>
-                      )}
-                      <span className="h2c-nav-mobile-arrow grid h-10 w-10 place-items-center rounded-full border border-neutral-300">
-                        <ArrowUpRight size={17} />
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="mt-7 rounded-[20px] bg-[#50DC7D] p-5 text-[#101211] sm:p-6">
-              <p className="font-mono text-[9px] uppercase tracking-[.18em] text-[#101211]/60">
-                Have an idea?
-              </p>
-              <div className="mt-2 flex items-end justify-between gap-4">
-                <p className="h2c-nav-display max-w-[260px] text-2xl font-bold leading-[1.05] sm:text-3xl">
-                  Let’s make something Creative.
-                </p>
-                <Link
-                  to="/contact"
-                  tabIndex={isOpen ? 0 : -1}
-                  onClick={() => setIsOpen(false)}
-                  aria-label="Start a project"
-                  className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#101211] text-white transition-transform hover:rotate-45"
-                >
-                  <ArrowUpRight size={20} />
-                </Link>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[.13em] text-neutral-400">
-              <span>Digital · Creative · Technology</span>
-              <span>Shivamogga / India</span>
-            </div>
-          </div>
+          <button
+            type="button"
+            className="ub-menu-toggle"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="ub-mobile-menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            <span className="ub-menu-line" />
+            <span className="ub-menu-line" />
+          </button>
         </div>
       </header>
 
-      {/* Mobile menu backdrop */}
-      {isOpen && (
-        <button
-          type="button"
-          aria-label="Close navigation menu"
-          onClick={() => setIsOpen(false)}
-          className="fixed inset-0 z-40 bg-[#101211]/20 backdrop-blur-[2px] lg:hidden"
-        />
-      )}
+      <nav
+        id="ub-mobile-menu"
+        className={`ub-mobile-drawer${menuOpen ? " is-open" : ""}`}
+        aria-label="Mobile navigation"
+      >
+        
+
+        <a
+          className="ub-mobile-contact"
+          href="/contact"
+          aria-current={currentPage === "contact" ? "page" : undefined}
+          onClick={() => setMenuOpen(false)}
+        >
+          Let&apos;s Talk <span>↗</span>
+        </a>
+      </nav>
     </>
   );
-};
-
-export default Navbar;
+}
