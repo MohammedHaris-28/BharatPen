@@ -49,7 +49,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="ub-footer-bottom">
-          <span>© {new Date().getFullYear()} Bharat DESIGN</span>
+          <span>© {new Date().getFullYear()} Rights Reserved</span>
           <span>HARIS DESIGN STUDIO</span>
           <a href="#top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
             BACK TO TOP ↑
